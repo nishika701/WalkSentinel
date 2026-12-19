@@ -37,8 +37,8 @@ export default function ContactsPanel({ overview, onAddContact, onDeleteContact 
               <h2 className="text-xl font-bold text-[#2A2E33]">Trusted Contacts</h2>
               <p className="text-sm text-[#6E6459]">
                 {overview?.userName
-                  ? `Commuter: ${overview.userName} · Alerted via SES & Voice`
-                  : 'Alerted automatically via Amazon SES & Twilio Voice on escalation'}
+                  ? `${overview.userName} · Notified automatically if you don't check in`
+                  : 'Notified automatically if you don’t check in on time'}
               </p>
             </div>
           </div>
@@ -87,7 +87,7 @@ export default function ContactsPanel({ overview, onAddContact, onDeleteContact 
       <section className="rounded-3xl border border-[#CBC2B4] bg-[#F7F4EE] p-6 text-[#2A2E33] shadow-sm shadow-[#2A2E33]/5">
         <h3 className="text-base font-bold text-[#2A2E33]">Add Trusted Contact</h3>
         <p className="mt-0.5 mb-4 text-xs text-[#6E6459]">
-          Contacts receive SES email alerts and automated Twilio voice calls if a walk escalates.
+          Contacts receive an alert email, SMS, and automated voice call if a walk expires.
         </p>
 
         {error && <p className="mb-3 text-xs font-medium text-rose-600">{error}</p>}

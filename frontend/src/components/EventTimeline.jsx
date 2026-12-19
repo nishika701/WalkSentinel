@@ -1,11 +1,11 @@
-import { CheckCircle2, AlertTriangle, Play, MapPin, Camera, ShieldAlert, Clock, ExternalLink } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Navigation, MapPin, Camera, ShieldAlert, Clock, ExternalLink } from 'lucide-react';
 import { buildGoogleMapsUrl } from '../utils/geolocation';
 
 const EVENT_META = {
   STARTED: {
     label: 'Walk Started',
     color: 'text-[#0F5E66] bg-[#0F5E66]/10 border-[#0F5E66]/30',
-    Icon: Play,
+    Icon: Navigation,
   },
   CHECKPOINT: {
     label: 'Checkpoint',
@@ -13,7 +13,7 @@ const EVENT_META = {
     Icon: MapPin,
   },
   PHOTO_UPLOADED: {
-    label: 'Photo Proof (S3)',
+    label: 'Photo Proof',
     color: 'text-indigo-700 bg-indigo-100 border-indigo-300',
     Icon: Camera,
   },
@@ -23,17 +23,17 @@ const EVENT_META = {
     Icon: Clock,
   },
   MARKED_SAFE: {
-    label: 'Marked Safe',
+    label: 'Arrived Safely',
     color: 'text-emerald-700 bg-emerald-100 border-emerald-300',
     Icon: CheckCircle2,
   },
   SOS_TRIGGERED: {
-    label: 'Manual SOS',
+    label: 'Emergency SOS',
     color: 'text-rose-700 bg-rose-100 border-rose-300',
     Icon: AlertTriangle,
   },
   AUTO_ESCALATED: {
-    label: 'Auto-Escalated (SQS Timeout)',
+    label: 'Contacts Alerted',
     color: 'text-amber-800 bg-amber-100 border-amber-300',
     Icon: ShieldAlert,
   },
@@ -98,14 +98,9 @@ export default function EventTimeline({ events = [] }) {
                       />
                     </a>
                   ) : (
-                    <span className="text-xs font-medium text-indigo-700">S3 Key: {ev.s3ObjectKey}</span>
+                    <span className="text-xs font-medium text-indigo-700">Photo attached</span>
                   )}
                 </div>
-              )}
-              {ev.idempotencyKey && (
-                <p className="mt-1.5 font-mono text-[10px] text-[#8A7F73]">
-                  idempotency: {ev.idempotencyKey}
-                </p>
               )}
             </div>
           </li>

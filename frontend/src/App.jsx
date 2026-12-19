@@ -24,6 +24,7 @@ import {
   Camera,
   ExternalLink,
   MessageCircle,
+  Navigation,
 } from 'lucide-react';
 import { api } from './api/client';
 import ContactsPanel from './components/ContactsPanel';
@@ -98,6 +99,7 @@ export default function App() {
   const [fromPoint, setFromPoint] = useState('Hauz Khas Metro');
   const [toPoint, setToPoint] = useState('IIT Main Gate');
   const [winterTag, setWinterTag] = useState('Dense Winter Fog');
+  const [winterNote, setWinterNote] = useState('');
   const [durationSeconds, setDurationSeconds] = useState(30);
   const [starting, setStarting] = useState(false);
 
@@ -234,7 +236,7 @@ export default function App() {
     setOfflineQueue(remaining);
     setReplaying(false);
     if (replayedCount > 0) {
-      showToast(`Synced ${replayedCount} queued offline action(s) with Idempotency-Key protection.`, 'ok');
+      showToast(`Synced ${replayedCount} saved update(s).`, 'ok');
     }
   }, [isOffline, showToast]);
 
@@ -281,6 +283,7 @@ export default function App() {
           routeLabel: combinedRoute,
           winterTag,
           durationSeconds,
+          ...(winterNote.trim() ? { note: winterNote.trim() } : {}),
           ...(gps || {}),
         },
         generateIdempotencyKey('start')
@@ -289,7 +292,7 @@ export default function App() {
       setSessions((prev) => [created, ...prev]);
       setActiveTab('dashboard');
       setView('app');
-      showToast('Cloud safety timer armed! Share your Guardian Live View link.', 'ok');
+      showToast('Safety timer started! Share your Guardian link if needed.', 'ok');
     } catch (err) {
       showToast(err.message, 'err');
     } finally {
@@ -316,7 +319,7 @@ export default function App() {
       });
       setOfflineQueue(next);
       setCheckpointNote('');
-      showToast('Signal offline: checkpoint queued in localStorage with Idempotency-Key.', 'warn');
+      showToast('No signal: checkpoint saved and will sync when you reconnect.', 'warn');
       return;
     }
 
@@ -324,7 +327,7 @@ export default function App() {
       const updated = await api.addCheckpoint(activeSession.id, payload, idempotencyKey);
       setActiveSession(updated);
       setCheckpointNote('');
-      showToast('Checkpoint logged to timeline.', 'ok');
+      showToast('Checkpoint added to your walk.', 'ok');
     } catch (err) {
       showToast(err.message, 'err');
     }
@@ -351,7 +354,7 @@ export default function App() {
         generateIdempotencyKey('photo')
       );
       setActiveSession(updated);
-      showToast('Photo uploaded directly to S3 via 5-min presigned PUT URL.', 'ok');
+      showToast('Photo proof added to your walk.', 'ok');
     } catch (err) {
       showToast(err.message, 'err');
     } finally {
@@ -372,7 +375,7 @@ export default function App() {
         idempotencyKey,
       });
       setOfflineQueue(next);
-      showToast('Signal offline: +10 min extend queued in localStorage.', 'warn');
+      showToast('No signal: +10 min extension saved and will sync when you reconnect.', 'warn');
       return;
     }
 
@@ -381,7 +384,7 @@ export default function App() {
       lastBeepSecondRef.current = null;
       setActiveSession(updated);
       setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-      showToast('Extended check-in timer by +10 minutes.', 'ok');
+      showToast('Added +10 minutes to your timer.', 'ok');
     } catch (err) {
       showToast(err.message, 'err');
     }
@@ -398,7 +401,7 @@ export default function App() {
         idempotencyKey,
       });
       setOfflineQueue(next);
-      showToast("Signal offline: 'I'm Safe' queued in localStorage and will replay on reconnect.", 'warn');
+      showToast("No signal: 'I'm Safe' saved and will sync when you reconnect.", 'warn');
       return;
     }
 
@@ -407,7 +410,7 @@ export default function App() {
       setActiveSession(updated);
       setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       if (audioEnabled) playSafeChime();
-      showToast('Marked SAFE. Cloud dead-man’s switch timer cancelled.', 'ok');
+      showToast("Checked in safe — your timer is turned off.", 'ok');
     } catch (err) {
       showToast(err.message, 'err');
     }
@@ -424,7 +427,7 @@ export default function App() {
         idempotencyKey,
       });
       setOfflineQueue(next);
-      showToast('Signal offline: SOS queued in localStorage.', 'warn');
+      showToast('No signal: SOS saved and will send as soon as you reconnect.', 'warn');
       return;
     }
 
@@ -432,7 +435,7 @@ export default function App() {
       const updated = await api.triggerSos(activeSession.id, idempotencyKey);
       setActiveSession(updated);
       setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-      showToast('SOS triggered! Emergency email & voice alerts dispatched.', 'err');
+      showToast('Emergency SOS sent! Your contacts are being alerted.', 'err');
     } catch (err) {
       showToast(err.message, 'err');
     }
@@ -482,7 +485,7 @@ export default function App() {
 
   const navItems = [
     { id: 'dashboard', label: 'Active Walk', icon: ShieldCheck },
-    { id: 'start', label: 'Start Walk', icon: Play },
+    { id: 'start', label: 'Start Walk', icon: Navigation },
     { id: 'contacts', label: 'Contacts', icon: Users, badge: contactCount },
     { id: 'history', label: 'History', icon: History, badge: sessions.length },
   ];
@@ -570,9 +573,9 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#7DD3DA]">
                   <Radio className="h-3.5 w-3.5 animate-pulse text-[#7DD3DA]" />
-                  {activeSession?.status === 'ACTIVE' ? 'Live cloud timer armed' : 'Cloud timer preview'}
+                  {activeSession?.status === 'ACTIVE' ? 'Live timer active' : 'Safety timer preview'}
                 </div>
-                <span className="text-[11px] font-medium text-[#A8B0B8]">AWS EventBridge + SQS</span>
+                <span className="text-[11px] font-medium text-[#A8B0B8]">Always-on protection</span>
               </div>
 
               <div className="flex flex-col items-center py-2">
@@ -661,17 +664,17 @@ export default function App() {
               {
                 step: '01',
                 title: 'Set your route & time',
-                desc: 'Pick where you are headed, your winter condition, and check-in window. One tap arms the timer on AWS.',
+                desc: 'Pick where you are headed, your winter condition, and check-in time. One tap starts your safety timer.',
               },
               {
                 step: '02',
                 title: 'Walk without draining battery',
-                desc: 'Lock your phone. Even if signal drops in an isolated stretch, offline actions queue with Idempotency-Key.',
+                desc: 'Lock your phone. Even if signal drops in an isolated stretch, your updates save and sync automatically.',
               },
               {
                 step: '03',
                 title: 'Check in — or auto-alert',
-                desc: 'Tap "I’m Safe" when you arrive. If time runs out, contacts get SES email, GPS Maps pin, and a Twilio voice call.',
+                desc: 'Tap "I’m Safe" when you arrive. If time runs out, contacts get an email, SMS, GPS pin, and a phone call.',
               },
             ].map((item) => (
               <div
@@ -755,14 +758,19 @@ export default function App() {
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-[#CBC2B4] bg-[#F7F4EE]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setView('landing')}
+            className="flex min-w-0 items-center gap-2.5 text-left transition hover:opacity-80 sm:gap-3 cursor-pointer"
+            title="Back to landing page"
+          >
             <BrandLogo />
             <div className="min-w-0">
               <h1 className="truncate text-base font-extrabold tracking-tight text-[#2A2E33] sm:text-lg">
                 WalkSentinel
               </h1>
             </div>
-          </div>
+          </button>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
@@ -779,7 +787,7 @@ export default function App() {
                 const next = !simulatedOffline;
                 setSimulatedOffline(next);
                 showToast(
-                  next ? 'Signal dropped: actions queued in localStorage.' : 'Back online! Syncing queued actions.',
+                  next ? 'Offline mode: updates will save until you reconnect.' : 'Back online! Syncing saved updates.',
                   next ? 'warn' : 'ok'
                 );
               }}
@@ -983,10 +991,7 @@ export default function App() {
                           </h2>
                           <p className="mt-1 text-xs text-slate-400">
                             Started {new Date(activeSession.startedAt).toLocaleTimeString()} ·{' '}
-                            {contactCount} trusted contact(s) ·{' '}
-                            <span className="font-mono text-slate-300">
-                              {activeSession.scheduleName || 'local-timer'}
-                            </span>
+                            {contactCount} trusted contact(s) watching
                           </p>
                         </div>
 
@@ -1043,7 +1048,7 @@ export default function App() {
                             {offlineQueue.length} update(s) saved offline
                           </h3>
                           <p className="text-xs text-amber-800">
-                            Queued in localStorage with Idempotency-Key. Syncs automatically when online.
+                            Saved on your device. Will sync automatically when you reconnect.
                           </p>
                         </div>
                       </div>
@@ -1152,7 +1157,7 @@ export default function App() {
                   {/* Audit Timeline */}
                   <div className="rounded-3xl border border-[#CBC2B4] bg-[#F7F4EE] p-6 shadow-sm">
                     <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-[#5C5349]">
-                      Immutable Session Audit Log ({activeSession.events?.length || 0})
+                      Walk Timeline ({activeSession.events?.length || 0})
                     </h3>
                     <EventTimeline events={activeSession.events} />
                   </div>
@@ -1226,6 +1231,19 @@ export default function App() {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[#5C5349]">
+                    Winter Visibility Note (optional — helps contacts spot you in fog/dark)
+                  </label>
+                  <input
+                    type="text"
+                    value={winterNote}
+                    onChange={(e) => setWinterNote(e.target.value)}
+                    className="w-full rounded-xl border border-[#C4B9AA] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#2A2E33] placeholder:text-[#8A7F73] focus:border-[#0F5E66] focus:ring-2 focus:ring-[#0F5E66]/15 focus:outline-none"
+                    placeholder="e.g., Wearing dark navy winter jacket & grey scarf, walking via main road"
+                  />
                 </div>
 
                 <div>

@@ -109,7 +109,7 @@ export default function GuardianView({ shareToken, onBack }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#7DD3DA]">
-                  Guardian Live View · 3s Polling
+                  Guardian Live View
                 </p>
                 <h1 className="font-display mt-1 text-2xl font-bold text-white">
                   {session ? session.commuterName : 'Loading walk...'}
@@ -199,11 +199,11 @@ export default function GuardianView({ shareToken, onBack }) {
                 <div className="mt-6">
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-xs font-bold uppercase tracking-wider text-[#5C5349]">
-                      Immutable Audit Timeline
+                      Walk Timeline
                     </h2>
                     {lastPolled && (
                       <span className="font-mono text-xs text-[#8A7F73]">
-                        Synced {lastPolled.toLocaleTimeString()}
+                        Updated {lastPolled.toLocaleTimeString()}
                       </span>
                     )}
                   </div>
