@@ -71,4 +71,4 @@ Set these environment variables on the backend (when omitted, voice calls are cl
 - `TWILIO_TWIML_URL` *(optional TwiML XML URL for trial accounts)*
 
 ## AI Tools Used
-- **Antigravity (Google DeepMind)** — used for architecture refinement, India localization, UI polish, and adding GPS, `+10 min Extend`, and Twilio voice alert integration.
+- **Antigravity (Google DeepMind)** — used for architecture refinement, UI polish and Twilio voice alert integration.
