@@ -17,10 +17,15 @@ public final class ApiDtos {
             @NotBlank(message = "winterTag is required") String winterTag,
             @Min(value = 10, message = "durationSeconds must be at least 10") int durationSeconds,
             Double latitude,
-            Double longitude
+            Double longitude,
+            String note
     ) {
         public StartWalkRequest(String routeLabel, String winterTag, int durationSeconds) {
-            this(routeLabel, winterTag, durationSeconds, null, null);
+            this(routeLabel, winterTag, durationSeconds, null, null, null);
+        }
+
+        public StartWalkRequest(String routeLabel, String winterTag, int durationSeconds, Double latitude, Double longitude) {
+            this(routeLabel, winterTag, durationSeconds, latitude, longitude, null);
         }
     }
 

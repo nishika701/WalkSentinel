@@ -38,7 +38,7 @@ public class VoiceCallService {
 
         String normalizedTo = normalizePhoneNumber(contact.getPhone());
         String spokenMessage = String.format(
-                "Urgent LastMile Safe alert. %s did not check in on route %s. Condition: %s. Reason: %s. Please check your email or Guardian Live View immediately.",
+                "Urgent WalkSentinel alert. %s did not check in on route %s. Condition: %s. Reason: %s. Please check your email or Guardian Live View immediately.",
                 escapeXml(session.getUser().getName()),
                 escapeXml(session.getRouteLabel()),
                 escapeXml(session.getWinterTag()),
@@ -102,7 +102,7 @@ public class VoiceCallService {
                         session.getLastLatitude(), session.getLastLongitude())
                 : "";
         String smsBody = String.format(
-                "[LastMile Safe URGENT] %s did not check in on \"%s\" (%s). Reason: %s.%s",
+                "[WalkSentinel URGENT] %s did not check in on \"%s\" (%s). Reason: %s.%s",
                 session.getUser().getName(),
                 session.getRouteLabel(),
                 session.getWinterTag(),
