@@ -113,10 +113,15 @@ public class WalkSessionService {
         session.setScheduleName(scheduleName);
         session = walkSessionRepository.save(session);
 
+        String startNote = "Walk started (" + request.winterTag().trim() + ")";
+        if (request.note() != null && !request.note().isBlank()) {
+            startNote += " · " + request.note().trim();
+        }
+
         appendEvent(
                 session,
                 EventType.STARTED,
-                "Walk started (" + request.winterTag().trim() + ") - timer set for " + request.durationSeconds() + "s",
+                startNote,
                 null,
                 idempotencyKey,
                 request.latitude(),

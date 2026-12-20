@@ -54,9 +54,9 @@ public class AlertNotificationService {
                         session.getLastLatitude(), session.getLastLongitude())
                 : "Last Known GPS: Not shared";
 
-        String subject = "[URGENT] LastMile Safe Alert: " + session.getUser().getName() + " (" + triggerReason + ")";
+        String subject = "[URGENT] WalkSentinel Alert: " + session.getUser().getName() + " (" + triggerReason + ")";
         String body = """
-                LastMile Safe Check-In Alert
+                WalkSentinel Check-In Alert
                 --------------------------------
                 Commuter: %s (%s)
                 Trigger: %s
